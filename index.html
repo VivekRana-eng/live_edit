@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebClone Studio — Visual Website Editor</title>
+  <meta name="description" content="Clone any website and edit it visually. Change text, colors, fonts, images, layout and more. 100% local." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════ TOP NAVBAR ══════════════ -->
+  <header class="navbar" id="navbar">
+    <div class="navbar-brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+          <polyline points="2 17 12 22 22 17"/>
+          <polyline points="2 12 12 17 22 12"/>
+        </svg>
+      </div>
+      <span class="brand-name">WebClone <span class="accent">Studio</span></span>
+    </div>
+
+    <div class="url-bar-wrapper" id="urlBarWrapper">
+      <div class="url-bar-container">
+        <div class="url-mode-tabs">
+          <button class="mode-tab active" id="tabUrl" onclick="switchMode('url')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            URL
+          </button>
+          <button class="mode-tab" id="tabHtml" onclick="switchMode('html')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Paste HTML
+          </button>
+        </div>
+
+        <div class="url-input-row" id="urlInputRow">
+          <div class="url-prefix">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <input type="url" id="urlInput" class="url-input" placeholder="https://example.com — Enter any website URL..." />
+          <button class="clone-btn" id="cloneBtn" onclick="cloneWebsite()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Clone
+          </button>
+        </div>
+
+        <div class="html-input-row hidden" id="htmlInputRow">
+          <textarea id="htmlInput" class="html-textarea" placeholder="Paste the full HTML source code here...&#10;&#10;How to get it:&#10;1. Open the website in your browser&#10;2. Press Ctrl+U (View Source)&#10;3. Select All (Ctrl+A) → Copy (Ctrl+C)&#10;4. Paste here and click Load"></textarea>
+          <button class="clone-btn" onclick="loadHtml()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Load HTML
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="navbar-actions">
+      <button class="nav-btn" id="undoBtn" onclick="undoAction()" title="Undo (Ctrl+Z)" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.84"/></svg>
+      </button>
+      <button class="nav-btn" id="redoBtn" onclick="redoAction()" title="Redo (Ctrl+Y)" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.49-3.84"/></svg>
+      </button>
+      <div class="divider-v"></div>
+      <button class="nav-btn" id="desktopViewBtn" onclick="setViewport('desktop')" title="Desktop View" class="active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </button>
+      <button class="nav-btn" id="tabletViewBtn" onclick="setViewport('tablet')" title="Tablet View">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      </button>
+      <button class="nav-btn" id="mobileViewBtn" onclick="setViewport('mobile')" title="Mobile View">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      </button>
+      <div class="divider-v"></div>
+      <button class="nav-btn toggle-editor-btn" id="toggleEditorBtn" onclick="toggleEditor()" title="Toggle Editor Panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════════ MAIN CONTENT ══════════════ -->
+  <main class="main-content" id="mainContent">
+
+    <!-- WELCOME SCREEN -->
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+      </div>
+      <div class="welcome-content">
+        <div class="welcome-icon-wrap">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </div>
+        <h1 class="welcome-title">WebClone <span class="accent">Studio</span></h1>
+        <p class="welcome-subtitle">Clone any website and edit it visually — right on your computer</p>
+        <div class="welcome-features">
+          <div class="feature-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit Text
+          </div>
+          <div class="feature-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+            Change Colors
+          </div>
+          <div class="feature-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            Fonts
+          </div>
+          <div class="feature-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Images
+          </div>
+          <div class="feature-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3H3v18h2"/><path d="M19 3h2v18h-2"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg>
+            Layout
+          </div>
+          <div class="feature-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Elements
+          </div>
+        </div>
+        <div class="welcome-hint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          URL bar mein koi bhi website ka link daalo aur "Clone" press karo
+        </div>
+
+        <div class="quick-examples">
+          <span class="examples-label">Quick examples:</span>
+          <button class="example-btn" onclick="quickClone('https://wikipedia.org')">Wikipedia</button>
+          <button class="example-btn" onclick="quickClone('https://example.com')">Example.com</button>
+          <button class="example-btn" onclick="quickClone('https://httpbin.org')">HTTPBin</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKSPACE (shown after clone) -->
+    <div class="workspace hidden" id="workspace">
+      
+      <!-- PREVIEW PANEL -->
+      <div class="preview-panel" id="previewPanel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="previewTitle">Preview</span>
+          </div>
+          <div class="panel-actions">
+            <span class="viewport-label" id="viewportLabel">Desktop</span>
+            <button class="icon-btn" onclick="refreshClone()" title="Refresh">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+            <button class="icon-btn" id="selectModeBtn" onclick="toggleSelectMode()" title="Click to Select Element" class="active">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 3l14 9-7 1-3 7z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="iframe-wrapper" id="iframeWrapper">
+          <div class="iframe-container" id="iframeContainer">
+            <iframe id="previewFrame" class="preview-frame" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+          </div>
+          <div class="loading-overlay hidden" id="loadingOverlay">
+            <div class="loader-ring"></div>
+            <div class="loader-text" id="loaderText">Cloning website...</div>
+            <div class="loader-sub" id="loaderSub">Trying multiple proxies...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESIZE HANDLE -->
+      <div class="resize-handle" id="resizeHandle">
+        <div class="resize-grip"></div>
+      </div>
+
+      <!-- EDITOR PANEL -->
+      <div class="editor-panel" id="editorPanel">
+        <div class="editor-header">
+          <div class="editor-tabs">
+            <button class="editor-tab active" id="eTabProperties" onclick="switchEditorTab('properties')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+              Properties
+            </button>
+            <button class="editor-tab" id="eTabDom" onclick="switchEditorTab('dom')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              DOM Tree
+            </button>
+            <button class="editor-tab" id="eTabCSS" onclick="switchEditorTab('css')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              CSS
+            </button>
+          </div>
+        </div>
+
+        <!-- NO SELECTION STATE -->
+        <div class="no-selection" id="noSelection">
+          <div class="no-sel-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3l14 9-7 1-3 7z"/></svg>
+          </div>
+          <p class="no-sel-title">Click an element</p>
+          <p class="no-sel-sub">Click any element in the preview to select and edit it</p>
+        </div>
+
+        <!-- ════ PROPERTIES TAB ════ -->
+        <div class="tab-content" id="tabProperties">
+          
+          <!-- ELEMENT INFO -->
+          <div class="element-info-bar" id="elementInfoBar">
+            <span class="el-tag" id="elTagName">div</span>
+            <span class="el-id" id="elIdName"></span>
+            <span class="el-class" id="elClassName"></span>
+          </div>
+
+          <!-- SECTION: TEXT -->
+          <div class="editor-section" id="sectionText">
+            <div class="section-header" onclick="toggleSection('textBody')">
+              <div class="section-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                Text
+              </div>
+              <svg class="section-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="section-body" id="textBody">
+              <textarea id="textContent" class="text-editor-area" placeholder="Element text content..." oninput="applyText()"></textarea>
+              <div class="checkbox-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="editHtmlMode" onchange="toggleHtmlMode()" />
+                  <span>Edit as HTML</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION: TYPOGRAPHY -->
+          <div class="editor-section" id="sectionTypo">
+            <div class="section-header" onclick="toggleSection('typoBody')">
+              <div class="section-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                Typography
+              </div>
+              <svg class="section-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="section-body" id="typoBody">
+              <div class="control-row">
+                <label class="control-label">Font Family</label>
+                <select id="fontFamily" class="control-select" onchange="applyStyle('fontFamily', this.value)">
+                  <option value="">— Inherit —</option>
+                  <option value="Inter, sans-serif">Inter</option>
+                  <option value="'Roboto', sans-serif">Roboto</option>
+                  <option value="'Open Sans', sans-serif">Open Sans</option>
+                  <option value="'Poppins', sans-serif">Poppins</option>
+                  <option value="'Montserrat', sans-serif">Montserrat</option>
+                  <option value="'Lato', sans-serif">Lato</option>
+                  <option value="'Playfair Display', serif">Playfair Display</option>
+                  <option value="Georgia, serif">Georgia</option>
+                  <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+                  <option value="monospace">Monospace</option>
+                  <option value="Arial, sans-serif">Arial</option>
+                  <option value="'Times New Roman', serif">Times New Roman</option>
+                </select>
+              </div>
+              <div class="control-row two-col">
+                <div>
+                  <label class="control-label">Size</label>
+                  <div class="input-unit-wrap">
+                    <input type="number" id="fontSize" class="control-input" placeholder="16" oninput="applyStyle('fontSize', this.value + 'px')" />
+                    <span class="unit-label">px</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="control-label">Weight</label>
+                  <select id="fontWeight" class="control-select" onchange="applyStyle('fontWeight', this.value)">
+                    <option value="300">Light 300</option>
+                    <option value="400">Regular 400</option>
+                    <option value="500">Medium 500</option>
+                    <option value="600">SemiBold 600</option>
+                    <option value="700">Bold 700</option>
+                    <option value="800">ExtraBold 800</option>
+                    <option value="900">Black 900</option>
+                  </select>
+                </div>
+              </div>
+              <div class="control-row two-col">
+                <div>
+                  <label class="control-label">Line Height</label>
+                  <div class="input-unit-wrap">
+                    <input type="number" id="lineHeight" step="0.1" class="control-input" placeholder="1.5" oninput="applyStyle('lineHeight', this.value)" />
+                  </div>
+                </div>
+                <div>
+                  <label class="control-label">Letter Spacing</label>
+                  <div class="input-unit-wrap">
+                    <input type="number" id="letterSpacing" step="0.5" class="control-input" placeholder="0" oninput="applyStyle('letterSpacing', this.value + 'px')" />
+                    <span class="unit-label">px</span>
+                  </div>
+                </div>
+              </div>
+              <div class="control-row">
+                <label class="control-label">Text Align</label>
+                <div class="btn-group">
+                  <button class="btn-opt" onclick="applyStyle('textAlign','left')" title="Left">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+                  </button>
+                  <button class="btn-opt" onclick="applyStyle('textAlign','center')" title="Center">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                  </button>
+                  <button class="btn-opt" onclick="applyStyle('textAlign','right')" title="Right">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+                  </button>
+                  <button class="btn-opt" onclick="applyStyle('textAlign','justify')" title="Justify">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="control-row">
+                <label class="control-label">Decoration</label>
+                <div class="btn-group">
+                  <button class="btn-opt font-bold" onclick="toggleTextDecoration('bold')" id="boldBtn" title="Bold"><b>B</b></button>
+                  <button class="btn-opt font-italic" onclick="toggleTextDecoration('italic')" id="italicBtn" title="Italic"><i>I</i></button>
+                  <button class="btn-opt font-underline" onclick="toggleTextDecoration('underline')" id="underlineBtn" title="Underline"><u>U</u></button>
+                  <button class="btn-opt font-strikethrough" onclick="toggleTextDecoration('strikethrough')" id="strikeBtn" title="Strikethrough"><s>S</s></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION: COLORS -->
+          <div class="editor-section">
+            <div class="section-header" onclick="toggleSection('colorBody')">
+              <div class="section-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                Colors
+              </div>
+              <svg class="section-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="section-body" id="colorBody">
+              <div class="color-control-row">
+                <label class="control-label">Text Color</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="textColor" class="color-swatch" onchange="applyStyle('color', this.value)" />
+                  <input type="text" id="textColorHex" class="color-hex-input" placeholder="#000000" oninput="syncColor('textColor', this.value)" />
+                </div>
+              </div>
+              <div class="color-control-row">
+                <label class="control-label">Background</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="bgColor" class="color-swatch" onchange="applyStyle('backgroundColor', this.value)" />
+                  <input type="text" id="bgColorHex" class="color-hex-input" placeholder="#ffffff" oninput="syncColor('bgColor', this.value)" />
+                  <button class="clear-btn" onclick="applyStyle('backgroundColor','transparent')" title="Remove background">✕</button>
+                </div>
+              </div>
+              <div class="color-control-row">
+                <label class="control-label">Border Color</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="borderColor" class="color-swatch" onchange="applyBorderColor(this.value)" />
+                  <input type="text" id="borderColorHex" class="color-hex-input" placeholder="#cccccc" oninput="syncColor('borderColor', this.value)" />
+                </div>
+              </div>
+              <div class="color-presets">
+                <span class="presets-label">Presets</span>
+                <div class="preset-swatches" id="presetSwatches"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION: SPACING -->
+          <div class="editor-section">
+            <div class="section-header" onclick="toggleSection('spacingBody')">
+              <div class="section-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3H3v18h2"/><path d="M19 3h2v18h-2"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg>
+                Spacing & Layout
+              </div>
+              <svg class="section-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="section-body" id="spacingBody">
+              <!-- Box model visual -->
+              <div class="box-model">
+                <div class="box-label">MARGIN</div>
+                <div class="box-margin">
+                  <input type="text" class="box-input top" id="marginTop" placeholder="0" onchange="applyBox('marginTop', this.value)" />
+                  <input type="text" class="box-input right" id="marginRight" placeholder="0" onchange="applyBox('marginRight', this.value)" />
+                  <input type="text" class="box-input bottom" id="marginBottom" placeholder="0" onchange="applyBox('marginBottom', this.value)" />
+                  <input type="text" class="box-input left" id="marginLeft" placeholder="0" onchange="applyBox('marginLeft', this.value)" />
+                  <div class="box-padding">
+                    <div class="box-label inner-label">PADDING</div>
+                    <input type="text" class="box-input top" id="paddingTop" placeholder="0" onchange="applyBox('paddingTop', this.value)" />
+                    <input type="text" class="box-input right" id="paddingRight" placeholder="0" onchange="applyBox('paddingRight', this.value)" />
+                    <input type="text" class="box-input bottom" id="paddingBottom" placeholder="0" onchange="applyBox('paddingBottom', this.value)" />
+                    <input type="text" class="box-input left" id="paddingLeft" placeholder="0" onchange="applyBox('paddingLeft', this.value)" />
+                    <div class="box-content">element</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-row two-col" style="margin-top:12px">
+                <div>
+                  <label class="control-label">Width</label>
+                  <div class="input-unit-wrap">
+                    <input type="text" id="elWidth" class="control-input" placeholder="auto" oninput="applyStyle('width', this.value)" />
+                  </div>
+                </div>
+                <div>
+                  <label class="control-label">Height</label>
+                  <div class="input-unit-wrap">
+                    <input type="text" id="elHeight" class="control-input" placeholder="auto" oninput="applyStyle('height', this.value)" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <label class="control-label">Display</label>
+                <select id="elDisplay" class="control-select" onchange="applyStyle('display', this.value)">
+                  <option value="block">block</option>
+                  <option value="inline">inline</option>
+                  <option value="inline-block">inline-block</option>
+                  <option value="flex">flex</option>
+                  <option value="grid">grid</option>
+                  <option value="none">none (hide)</option>
+                </select>
+              </div>
+
+              <div class="control-row">
+                <label class="control-label">Opacity</label>
+                <div class="slider-row">
+                  <input type="range" id="elOpacity" class="slider" min="0" max="1" step="0.01" value="1" oninput="applyStyle('opacity', this.value); document.getElementById('opacityVal').textContent = Math.round(this.value*100)+'%'" />
+                  <span class="slider-val" id="opacityVal">100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION: BORDER & EFFECTS -->
+          <div class="editor-section">
+            <div class="section-header" onclick="toggleSection('borderBody')">
+              <div class="section-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
+                Border & Effects
+              </div>
+              <svg class="section-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="section-body" id="borderBody">
+              <div class="control-row two-col">
+                <div>
+                  <label class="control-label">Border Width</label>
+                  <div class="input-unit-wrap">
+                    <input type="number" id="borderWidth" class="control-input" placeholder="0" oninput="applyBorderWidth(this.value)" />
+                    <span class="unit-label">px</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="control-label">Border Style</label>
+                  <select id="borderStyle" class="control-select" onchange="applyStyle('borderStyle', this.value)">
+                    <option value="solid">Solid</option>
+                    <option value="dashed">Dashed</option>
+                    <option value="dotted">Dotted</option>
+                    <option value="double">Double</option>
+                    <option value="none">None</option>
+                  </select>
+                </div>
+              </div>
+              <div class="control-row">
+                <label class="control-label">Border Radius</label>
+                <div class="slider-row">
+                  <input type="range" id="borderRadius" class="slider" min="0" max="50" step="1" value="0" oninput="applyStyle('borderRadius', this.value+'px'); document.getElementById('borderRadiusVal').textContent = this.value+'px'" />
+                  <span class="slider-val" id="borderRadiusVal">0px</span>
+                </div>
+              </div>
+              <div class="control-row">
+                <label class="control-label">Box Shadow</label>
+                <select id="boxShadow" class="control-select" onchange="applyShadow(this.value)">
+                  <option value="none">None</option>
+                  <option value="0 1px 3px rgba(0,0,0,0.12)">Subtle</option>
+                  <option value="0 4px 6px rgba(0,0,0,0.1)">Small</option>
+                  <option value="0 10px 15px rgba(0,0,0,0.1)">Medium</option>
+                  <option value="0 20px 25px rgba(0,0,0,0.15)">Large</option>
+                  <option value="0 25px 50px rgba(0,0,0,0.25)">XL</option>
+                  <option value="inset 0 2px 4px rgba(0,0,0,0.1)">Inset</option>
+                </select>
+              </div>
+              <div class="control-row">
+                <label class="control-label">Backdrop Blur</label>
+                <div class="slider-row">
+                  <input type="range" id="backdropBlur" class="slider" min="0" max="20" step="1" value="0" oninput="applyStyle('backdropFilter', 'blur('+this.value+'px)'); document.getElementById('blurVal').textContent = this.value+'px'" />
+                  <span class="slider-val" id="blurVal">0px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION: IMAGE (shown for img elements) -->
+          <div class="editor-section hidden" id="sectionImage">
+            <div class="section-header" onclick="toggleSection('imageBody')">
+              <div class="section-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                Image
+              </div>
+              <svg class="section-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="section-body" id="imageBody">
+              <div class="control-row">
+                <label class="control-label">Image URL</label>
+                <input type="url" id="imgSrc" class="control-input full-width" placeholder="https://..." oninput="applyImageSrc(this.value)" />
+              </div>
+              <div class="control-row">
+                <label class="control-label">Upload from Computer</label>
+                <label class="upload-btn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Upload Image
+                  <input type="file" id="imgUpload" accept="image/*" onchange="uploadImage(this)" hidden />
+                </label>
+              </div>
+              <div class="control-row">
+                <label class="control-label">Alt Text</label>
+                <input type="text" id="imgAlt" class="control-input full-width" placeholder="Image description..." oninput="applyAttr('alt', this.value)" />
+              </div>
+              <div class="control-row">
+                <label class="control-label">Object Fit</label>
+                <select id="imgObjectFit" class="control-select" onchange="applyStyle('objectFit', this.value)">
+                  <option value="fill">Fill</option>
+                  <option value="cover">Cover</option>
+                  <option value="contain">Contain</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION: ELEMENT ACTIONS -->
+          <div class="editor-section">
+            <div class="section-header" onclick="toggleSection('actionsBody')">
+              <div class="section-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                Element Actions
+              </div>
+              <svg class="section-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="section-body" id="actionsBody">
+              <div class="actions-grid">
+                <button class="action-btn" onclick="duplicateElement()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Duplicate
+                </button>
+                <button class="action-btn" onclick="addSiblingBefore()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Add Before
+                </button>
+                <button class="action-btn" onclick="addSiblingAfter()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Add After
+                </button>
+                <button class="action-btn" onclick="addChild()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                  Add Child
+                </button>
+                <button class="action-btn" onclick="moveElementUp()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                  Move Up
+                </button>
+                <button class="action-btn" onclick="moveElementDown()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                  Move Down
+                </button>
+                <button class="action-btn danger" onclick="deleteElement()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                  Delete
+                </button>
+                <button class="action-btn" onclick="hideElement()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  Hide
+                </button>
+              </div>
+              <div class="add-element-row">
+                <select id="newElementType" class="control-select">
+                  <option value="div">div</option>
+                  <option value="p">p (paragraph)</option>
+                  <option value="h2">h2 (heading)</option>
+                  <option value="button">button</option>
+                  <option value="a">a (link)</option>
+                  <option value="img">img</option>
+                  <option value="span">span</option>
+                  <option value="ul">ul (list)</option>
+                  <option value="input">input</option>
+                  <option value="section">section</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /tabProperties -->
+
+        <!-- ════ DOM TREE TAB ════ -->
+        <div class="tab-content hidden" id="tabDom">
+          <div class="dom-tree-container" id="domTreeContainer">
+            <p class="dom-empty">Clone a website to see its DOM tree</p>
+          </div>
+        </div>
+
+        <!-- ════ CSS TAB ════ -->
+        <div class="tab-content hidden" id="tabCss">
+          <div class="css-editor-container">
+            <div class="css-info-bar">
+              <span id="cssElTag">No element selected</span>
+              <button class="apply-css-btn" onclick="applyCustomCSS()">Apply</button>
+            </div>
+            <textarea id="cssEditor" class="css-textarea" placeholder="/* Select an element to edit its CSS */&#10;.element {&#10;  color: red;&#10;}"></textarea>
+            <div class="computed-styles-section">
+              <div class="computed-title">Computed Styles</div>
+              <div class="computed-list" id="computedList"></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /editorPanel -->
+    </div><!-- /workspace -->
+
+  </main>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- CONTEXT MENU -->
+  <div class="context-menu hidden" id="contextMenu">
+    <button onclick="duplicateElement()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Duplicate
+    </button>
+    <button onclick="addSiblingAfter()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add After
+    </button>
+    <button onclick="hideElement()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      Hide
+    </button>
+    <div class="ctx-divider"></div>
+    <button class="ctx-danger" onclick="deleteElement()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      Delete Element
+    </button>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>
