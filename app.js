@@ -17,8 +17,8 @@ const state = {
   mode: 'url',
 };
 
-// Local proxy server endpoint
-const LOCAL_PROXY = 'http://localhost:3000/proxy?url=';
+// Proxy endpoint — works both locally (via server.js) and on Vercel (serverless function)
+const LOCAL_PROXY = '/api/proxy?url=';
 
 // ── Init ─────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -60,7 +60,7 @@ async function cloneWebsite() {
 
   state.currentUrl = targetUrl;
   showWorkspace();
-  showLoading(true, 'Cloning website...', 'Fetching via local proxy...');
+  showLoading(true, 'Cloning website...', 'Fetching via proxy...');
 
   try {
     // First check that our local server is running
@@ -85,8 +85,8 @@ async function cloneWebsite() {
     console.error('Clone failed:', err);
 
     if (err.message.includes('fetch') || err.message.includes('NetworkError') || err.message.includes('Failed to fetch')) {
-      showToast('⚠️ Local server not running! Please start server.js first.', 'error');
-      showServerNotRunningError();
+      showToast('⚠️ Proxy fetch failed! Try Paste HTML mode.', 'error');
+      switchMode('html');
     } else {
       showToast('Failed: ' + err.message + '. Try Paste HTML mode.', 'error');
       switchMode('html');
