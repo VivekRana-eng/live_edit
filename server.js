@@ -13,7 +13,8 @@ const fs    = require('fs');
 const path  = require('path');
 const url   = require('url');
 
-const PORT = 3000;
+// F13's Vite development server uses port 3000, so the editor runs alongside it on 3001.
+const PORT = Number(process.env.PORT) || 3001;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
