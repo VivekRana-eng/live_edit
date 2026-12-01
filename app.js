@@ -22,6 +22,9 @@ const LOCAL_PROXY = '/api/proxy?url=';
 
 // ── Init ─────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+  // Keep the clone controls in the landing area, separate from the top header.
+  document.getElementById('mainContent').prepend(document.getElementById('urlBarWrapper'));
+
   initColorPresets();
   initKeyboardShortcuts();
   initResizablePanel();
@@ -82,6 +85,7 @@ async function cloneWebsite() {
 
   } catch (err) {
     showLoading(false);
+    document.getElementById('urlBarWrapper').classList.remove('hidden');
     console.error('Clone failed:', err);
 
     if (err.message.includes('fetch') || err.message.includes('NetworkError') || err.message.includes('Failed to fetch')) {
@@ -429,6 +433,7 @@ function handleIframeMessage(e) {
 function showWorkspace() {
   document.getElementById('welcomeScreen').classList.add('hidden');
   document.getElementById('workspace').classList.remove('hidden');
+  document.getElementById('urlBarWrapper').classList.add('hidden');
   document.getElementById('noSelection').style.display = 'flex';
   document.getElementById('tabProperties').classList.add('hidden');
   document.getElementById('elementInfoBar') && (document.getElementById('elementInfoBar').style.display = 'none');
