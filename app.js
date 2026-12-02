@@ -140,7 +140,7 @@ function loadIntoIframe(html) {
 
   // Inject our selection script into the HTML
   const injectedScript = `
-<script>
+<script id="webclone-editor-runtime">
 (function() {
   var selectedEl = null;
   var selectMode = true;
@@ -337,6 +337,7 @@ function loadIntoIframe(html) {
 
   // Inject selection styles
   var style = document.createElement('style');
+  style.id = 'webclone-editor-styles';
   style.textContent = '.__wcs_selected__ { outline: 2px solid #6366f1 !important; outline-offset: 2px !important; } .__wcs_hover__ { outline: 1px dashed rgba(99,102,241,0.6) !important; outline-offset: 1px !important; }';
   document.head && document.head.appendChild(style);
 
@@ -437,6 +438,43 @@ function showWorkspace() {
   document.getElementById('noSelection').style.display = 'flex';
   document.getElementById('tabProperties').classList.add('hidden');
   document.getElementById('elementInfoBar') && (document.getElementById('elementInfoBar').style.display = 'none');
+  document.getElementById('downloadDesignBtn').disabled = false;
+}
+
+// Download the live iframe DOM so every visual edit is included in the exported page.
+function downloadDesign() {
+  const frame = document.getElementById('previewFrame');
+  const frameDoc = frame && frame.contentDocument;
+  if (!frameDoc || !frameDoc.documentElement) {
+    showToast('Load a design before downloading it', 'warning');
+    return;
+  }
+
+  try {
+    const exportedDoc = frameDoc.documentElement.cloneNode(true);
+    exportedDoc.querySelector('#webclone-editor-runtime')?.remove();
+    exportedDoc.querySelector('#webclone-editor-styles')?.remove();
+    exportedDoc.querySelectorAll('.__wcs_selected__, .__wcs_hover__').forEach(el => {
+      el.classList.remove('__wcs_selected__', '__wcs_hover__');
+    });
+
+    const html = '<!DOCTYPE html>\n' + exportedDoc.outerHTML;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    let name = 'edited-design';
+    try { name = new URL(state.currentUrl).hostname.replace(/^www\./, '') || name; } catch (_) {}
+    link.href = downloadUrl;
+    link.download = `${name}-edited.html`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(downloadUrl);
+    showToast('Edited design downloaded!', 'success');
+  } catch (err) {
+    console.error('Download failed:', err);
+    showToast('Could not export this design', 'error');
+  }
 }
 
 // ── Loading overlay ───────────────────────────────

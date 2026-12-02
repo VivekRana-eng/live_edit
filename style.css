@@ -245,6 +245,20 @@ html, body {
 .nav-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
 .nav-btn.active { background: var(--accent-light); color: var(--accent); }
 .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.download-design-btn {
+  height: 32px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  font: 600 12px 'Inter', system-ui, sans-serif;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+.download-design-btn:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-1px); }
+.download-design-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .divider-v {
   width: 1px; height: 20px;
   background: var(--border);
